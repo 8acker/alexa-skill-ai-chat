@@ -1,0 +1,6 @@
+{
+  "OPENAI_API_KEY": "replace-with-your-private-api-key",
+  "OPENAI_BASE_URL": "https://api.openai.com/v1",
+  "OPENAI_CUSTOM_HEADERS": {},
+  "MODEL_NAME": "replace-with-a-model-supported-by-your-provider"
+}

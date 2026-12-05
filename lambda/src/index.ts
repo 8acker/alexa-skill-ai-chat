@@ -1,17 +1,92 @@
 import * as Alexa from "ask-sdk-core";
 import OpenAI from "openai";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
-// OpenAI-compatible client (configured via environment variables)
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY ?? "",
-  baseURL: process.env.OPENAI_BASE_URL, // Use OpenAI official endpoint if not set
-});
+function isConfiguration(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
-const MODEL_NAME = process.env.MODEL_NAME ?? "gpt-6.1-sol";
+function customHeaders(value: unknown): Record<string, string> {
+  if (value === undefined) return {};
+  if (typeof value === "string") {
+    const entries = value.split("\n").filter((line) => line.trim() !== "").map((line) => {
+      const colon = line.indexOf(":");
+      if (colon < 1) {
+        throw new Error("OPENAI_CUSTOM_HEADERS must use one Header-Name: value per line.");
+      }
+      return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
+    });
+    value = Object.fromEntries(entries);
+  }
+  if (!isConfiguration(value)) {
+    throw new Error("OPENAI_CUSTOM_HEADERS must be a header object or newline-separated header string.");
+  }
+  const headers: Record<string, string> = {};
+  for (const [name, headerValue] of Object.entries(value)) {
+    if (
+      !/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(name) ||
+      typeof headerValue !== "string" ||
+      headerValue.trim() === "" ||
+      !/^[\t\x20-\x7E\x80-\xFF]+$/.test(headerValue)
+    ) {
+      throw new Error("OPENAI_CUSTOM_HEADERS contains an invalid header name or value.");
+    }
+    headers[name.toLowerCase()] = headerValue;
+  }
+  return headers;
+}
+
+function getClientConfiguration(): {
+  apiKey: string;
+  baseURL?: string;
+  model: string;
+  defaultHeaders: Record<string, string | null>;
+} {
+  // Alexa-hosted skills do not expose Lambda environment variable settings.
+  const configPath = join(__dirname, "config.json");
+  const config: unknown = existsSync(configPath)
+    ? JSON.parse(readFileSync(configPath, "utf8"))
+    : {};
+
+  if (!isConfiguration(config)) {
+    throw new Error("config.json must contain a JSON object.");
+  }
+  const settings = config;
+
+  function setting(name: string): string | undefined {
+    const value = process.env[name] ?? settings[name];
+    if (value !== undefined && (typeof value !== "string" || value.trim() === "")) {
+      throw new Error(`${name} must be a non-empty string.`);
+    }
+    return value;
+  }
+
+  const apiKey = setting("OPENAI_API_KEY");
+  const baseURL = setting("OPENAI_BASE_URL");
+  const headers = customHeaders(process.env.OPENAI_CUSTOM_HEADERS ?? settings.OPENAI_CUSTOM_HEADERS);
+  const headerCredential = Object.values(headers)[0];
+  if (!apiKey && !headerCredential) {
+    throw new Error("Set OPENAI_API_KEY or OPENAI_CUSTOM_HEADERS in the Lambda environment or private lambda/config.json.");
+  }
+  if (!apiKey && !baseURL) {
+    throw new Error("Header-only authentication requires OPENAI_BASE_URL for your custom provider.");
+  }
+  return {
+    // The SDK requires a credential even for gateways using only custom headers.
+    // Reuse a configured header value internally, but suppress its Bearer header.
+    apiKey: apiKey ?? headerCredential,
+    defaultHeaders: { ...(!apiKey ? { authorization: null } : {}), ...headers },
+    baseURL,
+    model: setting("MODEL_NAME") ?? "gpt-6.1-sol",
+  };
+}
 
 async function chat(userMessage: string): Promise<string> {
+  const { model, ...clientConfiguration } = getClientConfiguration();
+  const openai = new OpenAI(clientConfiguration);
   const response = await openai.chat.completions.create({
-    model: MODEL_NAME,
+    model,
     messages: [
       {
         role: "system",

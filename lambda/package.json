@@ -2,11 +2,12 @@
   "name": "alexa-skill-ai-chat-basic",
   "version": "1.0.0",
   "description": "Alexa skill with OpenAI-compatible AI chat integration",
-  "main": "dist/index.js",
+  "main": "index.js",
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "clean": "rm -rf dist"
+    "test": "node --test test/*.test.js",
+    "clean": "rm -f index.js"
   },
   "dependencies": {
     "ask-sdk-core": "^2.14.0",

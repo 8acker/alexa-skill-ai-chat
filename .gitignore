@@ -1,10 +1,11 @@
 # ASK CLI deployment state (contains AWS account ID, skill ID, etc.)
 .ask/ask-states.json
 
-# Skill manifest (auto-updated by ask deploy with Lambda ARN)
-skill-package/skill.json
+# Private API configuration
+lambda/config.json
 
 # Lambda build artifacts
+# lambda/index.js is intentionally tracked for Alexa-hosted Git imports.
 lambda/node_modules/
 lambda/dist/
 .ask/lambda/
