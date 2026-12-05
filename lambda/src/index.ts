@@ -1,13 +1,13 @@
 import * as Alexa from "ask-sdk-core";
 import OpenAI from "openai";
 
-// OpenAI互換クライアント（環境変数で設定）
+// OpenAI-compatible client (configured via environment variables)
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY ?? "",
-  baseURL: process.env.OPENAI_BASE_URL, // 未設定の場合はOpenAI公式を使用
+  baseURL: process.env.OPENAI_BASE_URL, // Use OpenAI official endpoint if not set
 });
 
-const MODEL_NAME = process.env.MODEL_NAME ?? "gpt-oss-120b";
+const MODEL_NAME = process.env.MODEL_NAME ?? "gpt-6.1-sol";
 
 async function chat(userMessage: string): Promise<string> {
   const response = await openai.chat.completions.create({
@@ -16,7 +16,7 @@ async function chat(userMessage: string): Promise<string> {
       {
         role: "system",
         content:
-          "あなたは親切なAIアシスタントです。Alexaを通じてユーザーと会話しています。返答は簡潔にしてください。",
+          "Du bist ein hilfreicher KI-Assistent. Du unterhältst dich über Alexa mit dem Benutzer. Antworte bitte knapp.",
       },
       {
         role: "user",
@@ -26,12 +26,12 @@ async function chat(userMessage: string): Promise<string> {
     max_tokens: 300,
   });
 
-  return response.choices[0]?.message?.content ?? "申し訳ありません、応答を取得できませんでした。";
+  return response.choices[0]?.message?.content ?? "Entschuldigung, ich konnte keine Antwort erhalten.";
 }
 
-const HOW_TO_ASK = "「質問があります」に続けて質問してください。例えば、「質問があります 富士山の高さは」のように話しかけてください。";
+const HOW_TO_ASK = "Stelle eine Frage, indem du zuerst „ich habe eine Frage“ sagst und dann deine Frage stellst. Zum Beispiel: „Ich habe eine Frage, wie hoch ist der Mount Fuji?“";
 
-// スキル起動時のハンドラー
+// Launch request handler
 const LaunchRequestHandler: Alexa.RequestHandler = {
   canHandle(handlerInput) {
     return (
@@ -39,7 +39,7 @@ const LaunchRequestHandler: Alexa.RequestHandler = {
     );
   },
   handle(handlerInput) {
-    const speakOutput = "AIチャットへようこそ。" + HOW_TO_ASK;
+    const speakOutput = "Willkommen beim KI-Chat. " + HOW_TO_ASK;
     return handlerInput.responseBuilder
       .speak(speakOutput)
       .reprompt(HOW_TO_ASK)
@@ -47,7 +47,7 @@ const LaunchRequestHandler: Alexa.RequestHandler = {
   },
 };
 
-// チャットインテントのハンドラー
+// Chat intent handler
 const ChatIntentHandler: Alexa.RequestHandler = {
   canHandle(handlerInput) {
     return (
@@ -61,8 +61,8 @@ const ChatIntentHandler: Alexa.RequestHandler = {
 
     if (!userMessage) {
       return handlerInput.responseBuilder
-        .speak("うまく聞き取れませんでした。もう一度お願いします。")
-        .reprompt("何か質問はありますか？")
+        .speak("Das habe ich nicht verstanden. Bitte versuche es noch einmal.")
+        .reprompt("Hast du noch eine Frage?")
         .getResponse();
     }
 
@@ -70,19 +70,19 @@ const ChatIntentHandler: Alexa.RequestHandler = {
       const aiResponse = await chat(userMessage);
       return handlerInput.responseBuilder
         .speak(aiResponse)
-        .reprompt("他に何かありますか？")
+        .reprompt("Hast du noch eine andere Frage?")
         .getResponse();
     } catch (error) {
       console.error("AI API error:", error);
       return handlerInput.responseBuilder
-        .speak("申し訳ありません、エラーが発生しました。もう一度お試しください。")
-        .reprompt("何か質問はありますか？")
+        .speak("Entschuldigung, es ist ein Fehler aufgetreten. Bitte versuche es noch einmal.")
+        .reprompt("Hast du noch eine Frage?")
         .getResponse();
     }
   },
 };
 
-// ヘルプインテントのハンドラー
+// Help intent handler
 const HelpIntentHandler: Alexa.RequestHandler = {
   canHandle(handlerInput) {
     return (
@@ -98,7 +98,7 @@ const HelpIntentHandler: Alexa.RequestHandler = {
   },
 };
 
-// フォールバックインテントのハンドラー（認識できなかった発話）
+// Fallback intent handler (unrecognized utterance)
 const FallbackIntentHandler: Alexa.RequestHandler = {
   canHandle(handlerInput) {
     return (
@@ -108,13 +108,13 @@ const FallbackIntentHandler: Alexa.RequestHandler = {
   },
   handle(handlerInput) {
     return handlerInput.responseBuilder
-      .speak("うまく聞き取れませんでした。" + HOW_TO_ASK)
+      .speak("Das habe ich nicht verstanden. " + HOW_TO_ASK)
       .reprompt(HOW_TO_ASK)
       .getResponse();
   },
 };
 
-// キャンセル・停止インテントのハンドラー
+// Cancel and Stop intent handler
 const CancelAndStopIntentHandler: Alexa.RequestHandler = {
   canHandle(handlerInput) {
     return (
@@ -127,12 +127,12 @@ const CancelAndStopIntentHandler: Alexa.RequestHandler = {
   },
   handle(handlerInput) {
     return handlerInput.responseBuilder
-      .speak("またいつでも話しかけてください。さようなら。")
+      .speak("Du kannst jederzeit mit mir sprechen. Auf Wiedersehen.")
       .getResponse();
   },
 };
 
-// セッション終了ハンドラー
+// Session ended request handler
 const SessionEndedRequestHandler: Alexa.RequestHandler = {
   canHandle(handlerInput) {
     return (
@@ -149,7 +149,7 @@ const SessionEndedRequestHandler: Alexa.RequestHandler = {
   },
 };
 
-// エラーハンドラー
+// Error handler
 const ErrorHandler: Alexa.ErrorHandler = {
   canHandle() {
     return true;
@@ -157,8 +157,8 @@ const ErrorHandler: Alexa.ErrorHandler = {
   handle(handlerInput, error) {
     console.error("Error handled:", error.message);
     return handlerInput.responseBuilder
-      .speak("申し訳ありません、エラーが発生しました。")
-      .reprompt("もう一度お試しください。")
+      .speak("Entschuldigung, es ist ein Fehler aufgetreten.")
+      .reprompt("Bitte versuche es noch einmal.")
       .getResponse();
   },
 };
@@ -175,8 +175,8 @@ const skill = Alexa.SkillBuilders.custom()
   .addErrorHandlers(ErrorHandler)
   .create();
 
-// Lambdaハンドラーのエクスポート
-// Node.js 24以降のLambdaはコールバック形式（.lambda()）に対応しないため、async関数で返す
+// Lambda handler export
+// Node.js 24 and later Lambda does not support callback format (.lambda()), so return an async function
 export const handler = async (
   event: Parameters<typeof skill.invoke>[0],
   context?: unknown

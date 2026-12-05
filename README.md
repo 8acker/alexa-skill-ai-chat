@@ -1,69 +1,69 @@
-# Alexa スキル - AIチャット Basic
+# Alexa Skill - AI Chat Basic
 
-OpenAI互換APIを使ったAlexaチャットスキルです。
+An Alexa chat skill powered by an OpenAI-compatible API.
 
-## 構成
+## Structure
 
 ```
 alexa-skill-ai-chat-basic/
-├── lambda/                          # Lambda関数（TypeScript）
+├── lambda/                          # Lambda function (TypeScript)
 │   ├── src/
-│   │   └── index.ts                 # メインのスキルコード
+│   │   └── index.ts                 # Main skill code
 │   ├── package.json
 │   └── tsconfig.json
-├── skill-package/                   # Alexaスキルの設定
+├── skill-package/                   # Alexa skill configuration
 │   ├── interactionModels/
 │   │   └── custom/
-│   │       └── ja-JP.json           # 日本語の発話モデル
-│   ├── skill.json                   # スキルマニフェスト（Git管理外）
-│   └── skill.json.example           # スキルマニフェストのテンプレート
-├── ask-resources.json               # ASK CLIのデプロイ設定
-├── .env.example                     # 環境変数のサンプル
+│   │       └── de-DE.json           # German interaction model
+│   ├── skill.json                   # Skill manifest (excluded from Git)
+│   └── skill.json.example           # Skill manifest template
+├── ask-resources.json               # ASK CLI deployment configuration
+├── .env.example                     # Environment variables sample
 └── README.md
 ```
 
-## 必要なもの
+## Requirements
 
-- Node.js 24（Lambdaのランタイム `nodejs24.x` に合わせています）
-- [ASK CLI](https://developer.amazon.com/ja-JP/docs/alexa/smapi/quick-start-alexa-skills-kit-command-line-interface.html)（デプロイに使います）
+- Node.js 24 (matching the Lambda runtime `nodejs24.x`)
+- [ASK CLI](https://developer.amazon.com/ja-JP/docs/alexa/smapi/quick-start-alexa-skills-kit-command-line-interface.html) (used for deployment)
 
-## セットアップ
+## Setup
 
-### 1. skill.json の準備
+### 1. Prepare skill.json
 
-`skill-package/skill.json` はデプロイ時にAWSアカウント情報が書き込まれるためGit管理外です。
-テンプレートからコピーして作成してください：
+`skill-package/skill.json` is excluded from Git because AWS account information is written during deployment.
+Create it by copying the template:
 
 ```bash
 cp skill-package/skill.json.example skill-package/skill.json
 ```
 
-### 2. 依存パッケージのインストール
+### 2. Install dependencies
 
 ```bash
 cd lambda
 npm install
 ```
 
-### 3. ビルド
+### 3. Build
 
 ```bash
 npm run build
 ```
 
-### 4. 環境変数の設定
+### 4. Set environment variables
 
-Lambda関数に以下の環境変数を設定してください：
+Set the following environment variables for the Lambda function:
 
-| 変数名 | 説明 | 例 |
-|--------|------|-----|
-| `OPENAI_API_KEY` | APIキー | `sk-...` |
-| `OPENAI_BASE_URL` | APIエンドポイントURL | `https://api.example.com/v1` |
-| `MODEL_NAME` | 使用するモデル名 | `gpt-oss-120b` |
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `OPENAI_API_KEY` | API key | `sk-...` |
+| `OPENAI_BASE_URL` | API endpoint URL | `https://api.example.com/v1` |
+| `MODEL_NAME` | Model name to use | `gpt-oss-120b` |
 
-## 使い方
+## Usage
 
-- 「アレクサ、AIチャットを開いて」で起動（呼び出し名は「えーあいちゃっと」）
-- 起動後は「質問があります」に続けて質問します（例：「質問があります 富士山の高さは」）
-  - 「教えてください」「知りたいことがあります」「調べてください」でも質問できます
-- 「ストップ」または「キャンセル」で終了
+- Launch the skill by saying "Alexa, open AI Chat" (invocation name is "AI Chat")
+- After launching, ask a question by saying "I have a question" followed by your query (e.g., "I have a question, what is the height of Mount Fuji?")
+  - You can also ask using phrases like "Please tell me", "I want to know", or "Please look up"
+- Say "Stop" or "Cancel" to exit

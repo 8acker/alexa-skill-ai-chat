@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "えーあいちゃっと",
+      "invocationName": "k. i. chat",
       "intents": [
         {
           "name": "AMAZON.CancelIntent",
@@ -32,10 +32,10 @@
             }
           ],
           "samples": [
-            "質問があります {message}",
-            "教えてください {message}",
-            "知りたいことがあります {message}",
-            "調べてください {message}"
+            "ich habe eine frage {message}",
+            "sag mir {message}",
+            "ich möchte wissen {message}",
+            "suche nach {message}"
           ]
         }
       ],

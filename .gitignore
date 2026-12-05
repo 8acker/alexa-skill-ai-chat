@@ -9,6 +9,8 @@ lambda/node_modules/
 lambda/dist/
 .ask/lambda/
 
+.idea/
+
 # Environment variables
 .env
 

@@ -21,7 +21,7 @@
             "bucketKey": "",
             "role": ""
           },
-          "awsRegion": "ap-northeast-1"
+          "awsRegion": "eu-central-1"
         }
       }
     }
